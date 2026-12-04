@@ -5,7 +5,7 @@
    ========================================================= */
 import * as THREE from 'three';
 import { OrbitControls } from './assets/vendor/OrbitControls.js';
-import { createRoom } from './room.js?v=bmx8dcpe2';
+import { createRoom } from './room.js?v=bmx8dedez';
 
 /* ---------------- 模块定义 ---------------- */
 const MODULES = [
@@ -47,7 +47,7 @@ const MODULES = [
   {
     id: 'course', title: '随便学学', tag: '笔记',
     desc: '课程、论文、教程的笔记，最近在整理扩散模型。',
-    href: 'work/?m=course', status: 'soon'
+    href: 'work/?m=course', status: 'live'
   },
   {
     id: 'study', title: '学习笔记', tag: '笔记',
