@@ -57,7 +57,7 @@
     const images = items.filter((i) => i.type === 'image');
     const videos = items.filter((i) => i.type === 'video');
     const figures = items.filter((i) => i.type === 'figure');
-    const files = items.filter((i) => i.type === 'file');
+    const files = items.filter((i) => i.type === 'file' || i.type === 'link');
 
     const figureBlock = figures.length
       ? '<section class="block"><h2>图</h2>' + figures.map((it) =>
@@ -83,7 +83,7 @@
 
     const fileBlock = files.length
       ? '<section class="block"><h2>文件</h2><ul class="files">' + files.map((it) =>
-          '<li><a href="' + esc(asset(it.src)) + '" target="_blank" rel="noopener">' +
+          '<li><a href="' + esc(it.href || asset(it.src)) + '" target="_blank" rel="noopener">' +
           '<span class="fbody"><span class="fname">' + esc(it.title) + '</span>' +
           (it.desc ? '<span class="fdesc">' + esc(it.desc) + '</span>' : '') + '</span>' +
           '<span class="fmeta">' + esc(it.note || 'PDF') + (it.size ? ' · ' + sizeText(it.size) : '') + '</span></a></li>').join('') + '</ul></section>'
