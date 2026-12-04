@@ -5,7 +5,7 @@
    ========================================================= */
 import * as THREE from 'three';
 import { OrbitControls } from './assets/vendor/OrbitControls.js';
-import { createRoom } from './room.js?v=bmwvkxk2a';
+import { createRoom } from './room.js?v=bmx8dcpe2';
 
 /* ---------------- 模块定义 ---------------- */
 const MODULES = [
