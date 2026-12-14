@@ -1,62 +1,79 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>模块城市 · LGH</title>
-<meta name="description" content="把主页上的模块做成一整座城市，点击建筑进入。">
-<meta name="robots" content="noindex">
-<link rel="stylesheet" href="city.css">
-<script type="importmap">
-{
-  "imports": {
-    "three": "./assets/vendor/three.module.min.js",
-    "three/addons/": "./assets/vendor/"
-  }
-}
-</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="在 LGH 的海边小城，逛逛我的项目、实验与学习笔记。">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#73ceeb">
+  <title>LGH 的小城</title>
+  <link rel="preload" href="assets/harbor/font/fusion-pixel-12px-proportional-zh_hans.otf.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" type="image/svg+xml" href="assets/harbor/star.svg">
+  <link rel="stylesheet" href="city.css?v=harbor1">
+  <script defer src="assets/harbor/pixels.js"></script>
+  <script defer src="assets/harbor/walk.js"></script>
+  <script defer src="assets/harbor/sound.js"></script>
+  <script defer src="city.js?v=harbor1"></script>
 </head>
 <body>
+  <main id="viewport" aria-label="海港地图">
+    <div id="town">
+      <img id="day" class="background" draggable="false" alt="晴空下的港口小城，七座建筑围着喷泉广场。">
+      <img id="night" class="background" draggable="false" alt="">
+      <div id="scenery" aria-hidden="true"></div>
+      <div id="buildings"></div>
+      <div id="actors">
+        <span id="target" hidden></span>
+        <div id="player" class="actor" aria-hidden="true">
+          <div id="hero"></div>
+          <div id="pointer" data-icon="pointer"></div>
+        </div>
+      </div>
+      <nav id="markers" aria-label="地点"></nav>
+    </div>
+  </main>
+  <button id="panLeft" class="pan" aria-label="向左看" hidden>‹</button>
+  <button id="panRight" class="pan" aria-label="向右看" hidden>›</button>
 
-<div id="scene" aria-hidden="true"></div>
-<div id="labels" aria-hidden="true"></div>
+  <header class="hud">
+    <button id="profile" class="frame button" title="关于我" aria-label="关于 LGH">
+      <span class="portrait"></span>
+      <span class="identity">
+        <strong>LGH 的小城</strong>
+        <span id="progress"><i data-icon="star"></i><span id="gauge"></span><span id="count">0/10</span></span>
+      </span>
+    </button>
+    <nav class="tools" aria-label="地图工具">
+      <button id="time" class="frame button" aria-label="切换夜景" title="切换夜景"><i data-icon="sun"></i></button>
+      <button id="music" class="frame button" aria-label="打开音乐" title="打开音乐" aria-pressed="false"><i data-icon="mute"></i></button>
+      <button id="guide" class="frame button" aria-label="地点目录" title="地点目录 (M)"><i data-icon="map"></i><span>目录</span></button>
+    </nav>
+  </header>
 
-<header class="hud top">
-  <a class="back" href="home/">文字版</a>
-  <div class="title">模块城市<span>点击建筑进入</span></div>
-  <button id="listBtn" class="ghost" type="button">列表模式</button>
-  <button id="exitRoom" class="ghost" type="button" hidden>← 回到街道</button>
-</header>
+  <footer class="hud">
+    <button class="hints" id="help" aria-label="操作说明" title="操作说明">
+      <span class="keyset"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="pc">移动</span>
+      <span class="pc"><kbd>E</kbd> 互动</span>
+      <span class="pc mouse"><i data-icon="mouse"></i>点击建筑</span>
+      <span class="touch"><i data-icon="hand"></i> 拖动地图 · 点击建筑</span>
+      <span class="short">?</span>
+    </button>
+    <button class="frame button" id="ferry" title="东岸 · 随笔、具身、研究"><i data-icon="ferry"></i><span>去东岸</span><b>→</b></button>
+    <button class="frame button" id="interact" hidden></button>
+    <div class="zoom frame" aria-label="调整地图">
+      <button id="less" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button>
+      <button id="focus" title="定位角色" aria-label="定位角色"><i data-icon="focus"></i></button>
+      <button id="more" title="放大" aria-label="放大"><i data-icon="plus"></i></button>
+    </div>
+  </footer>
 
-<aside id="card" class="card" hidden>
-  <div class="card-tag" id="cardTag"></div>
-  <h2 id="cardTitle"></h2>
-  <p id="cardDesc"></p>
-  <div class="card-actions">
-    <a id="cardGo" class="primary" href="#">进入</a>
-    <button id="cardClose" class="ghost" type="button">关闭</button>
-  </div>
-</aside>
-
-<footer class="hud bottom">
-  <button id="playBtn" class="ghost" type="button" aria-label="暂停昼夜循环">⏸</button>
-  <input id="timeRange" type="range" min="0" max="24" step="0.01" value="17.6" aria-label="时间">
-  <output id="clock">17:36</output>
-  <button id="rotateBtn" class="ghost" type="button">自动巡游</button>
-</footer>
-
-<div id="build" title="构建版本">bmx8dedez</div>
-
-<div id="hint" class="hint">拖动旋转 · 滚轮缩放 · 点击建筑</div>
-
-<div id="loading" class="loading"><div class="spinner"></div><span>正在建城…</span></div>
-
-<section id="fallback" class="fallback" hidden>
-  <h1>模块</h1>
-  <ul id="fallbackList"></ul>
-  <p class="fallback-note">你的浏览器没有开启 WebGL，这里用列表方式呈现同样的内容。</p>
-</section>
-
-<script type="module" src="city.js?v=bmx8dedez"></script>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <div class="sheet">
+      <button id="close" class="frame button" aria-label="关闭" title="关闭 (Esc)" autofocus><i data-icon="close"></i></button>
+      <div id="content"></div>
+    </div>
+  </dialog>
+  <div id="notice" role="status"></div>
+  <noscript><a class="rescue" href="home/">打开文字版主页</a></noscript>
 </body>
 </html>

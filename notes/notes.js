@@ -45,7 +45,7 @@
     $('#main').innerHTML =
       '<div class="head"><p class="eyebrow">NOTES</p>' +
       '<h1>学习笔记</h1>' +
-      '<p class="lead">把学过的东西写下来，才算真的学过。这里是一些整理过的笔记，主题集中在生成模型、强化学习和注意力机制。</p></div>' +
+      '<p class="lead">关于生成模型、机器人操作和注意力机制的笔记。</p></div>' +
       '<div class="list">' + items + '</div>';
   }
 

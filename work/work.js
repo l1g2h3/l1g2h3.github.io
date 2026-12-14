@@ -33,17 +33,17 @@
   function renderIndex() {
     const cards = Object.keys(WORK).map((k) => {
       const m = WORK[k];
-      const n = (m.items || []).length;
+      const n = (m.pages || m.entries || m.items || []).length;
       return '<a class="card" href="?m=' + esc(k) + '">' +
         '<div class="card-top"><h2>' + esc(m.title) + '</h2>' +
         '<span class="tag ' + (n ? '' : 'soon') + '">' + esc(m.tag) + '</span></div>' +
         '<p>' + esc(m.lead) + '</p>' +
-        '<div class="foot">' + (n ? n + ' 项材料' : '整理中') + '</div></a>';
+        '<div class="foot">' + (n ? n + (m.entries ? ' 篇随笔' : ' 项') : '整理中') + '</div></a>';
     }).join('');
     document.title = '项目 · LGH';
     main.innerHTML =
       '<div class="head"><p class="eyebrow">WORK</p><h1>项目</h1>' +
-      '<p class="sub">每个模块都是一栋楼。这里放它们的内容：论文、证书、照片和视频。</p></div>' +
+      '<p class="sub">论文、作品、实验与随笔。</p></div>' +
       '<div class="grid">' + cards + '</div>' +
       '<p class="back"><a href="../">← 回到城市</a></p>';
   }
@@ -53,6 +53,11 @@
     if (!m) { renderIndex(); return; }
     document.title = m.title + ' · LGH';
 
+    document.body.dataset.project = key;
+    if (m.pages || m.entries) {
+      document.querySelector('.top-in > a:last-child').href = '../?area=east';
+      document.querySelector('.top-in > a:last-child').textContent = '← 回到东岸';
+    }
     const items = m.items || [];
     const images = items.filter((i) => i.type === 'image');
     const videos = items.filter((i) => i.type === 'video');
@@ -89,8 +94,15 @@
           '<span class="fmeta">' + esc(it.note || 'PDF') + (it.size ? ' · ' + sizeText(it.size) : '') + '</span></a></li>').join('') + '</ul></section>'
       : '';
 
-    const empty = !items.length
-      ? '<p class="empty">材料还在整理，先把位置占着。想看什么可以直接问我。</p>' : '';
+    const collection = (m.pages || []).map(([name,desc,href]) =>
+      '<a class="entry" href="'+esc(href)+'"><div><h2>'+esc(name)+'</h2><p>'+esc(desc)+'</p></div><span>→</span></a>'
+    ).join('');
+    const essays = (m.entries || []).map(entry =>
+      '<article class="essay"><h2>'+esc(entry.title)+'</h2>'+
+        entry.paragraphs.map(text=>'<p>'+esc(text)+'</p>').join('')+'</article>'
+    ).join('');
+    const empty = !items.length && !collection && !essays
+      ? '<p class="empty">资料整理中。</p>' : '';
 
     const keys = Object.keys(WORK);
     const idx = keys.indexOf(key);
@@ -110,8 +122,8 @@
         '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>').join('') + '</dl>' : '') +
       '</div>' +
       (m.body && m.body.length ? '<section class="block prose">' + m.body.map((p) => '<p>' + esc(p) + '</p>').join('') + '</section>' : '') +
-      figureBlock + gallery + videoBlock + fileBlock + empty + nav +
-      '<p class="back"><a href="../">← 回到城市</a></p>';
+      collection + essays + figureBlock + gallery + videoBlock + fileBlock + empty + nav +
+      (m.pages || m.entries ? '<p class="back"><a href="../?area=east">← 回到东岸</a></p>' : '<p class="back"><a href="../">← 回到城市</a></p>');
 
     /* 灯箱 */
     if (images.length) {

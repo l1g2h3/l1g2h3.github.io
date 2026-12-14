@@ -5,100 +5,28 @@
 
 const PROFILE = {
   name: 'LGH',
-  kicker: 'PERSONAL SITE',
-  sub: '在读、在写、在记。这里放我做过的东西，和一些还在长出来的念头。',
-  note: '最近在整理英语阅读的材料：每篇短文挑十来个词，配释义、搭配和易混点。',
-
-  // 顶部的胶囊按钮
+  kicker: '海港来信',
+  sub: '学医学电子，也造小车、做模型。',
+  note: '这里收着我的项目、实验和学习笔记。',
   links: [
-    { label: 'GitHub', sub: '@l1g2h3', href: 'https://github.com/l1g2h3' },
-    { label: '3D 城市', sub: 'beta', href: '../' },
-    { label: '英语模块', sub: 'live', href: '../vocab/' },
-    { label: '邮件', sub: '298137856@qq.com', href: 'mailto:298137856@qq.com' }
+    { label:'回到小城', href:'../' },
+    { label:'GitHub', sub:'@l1g2h3', href:'https://github.com/l1g2h3' },
+    { label:'邮件', href:'mailto:298137856@qq.com' }
   ],
-
-  // 模块卡片：tagKind 用 'live' 表示上线，'soon' 表示在建，'plain' 表示资料类
   modules: [
-    {
-      title: '英语模块',
-      tag: 'LIVE',
-      tagKind: 'live',
-      desc: '按领域分组的短文阅读，点词看释义、搭配与易混辨析；划词收进生词本，复习页做翻牌自测。支持多设备云同步。',
-      href: '../vocab/',
-      foot: 'HTML · 无构建 · 数据存 GitHub Gist'
-    },
-    {
-      title: '学习笔记',
-      tag: '笔记',
-      tagKind: 'plain',
-      desc: '扩散模型、机器人操作、注意力机制、模仿学习——把学过的东西整理成能回看的笔记。',
-      href: '../notes/',
-      foot: '4 篇 · 持续更新'
-    },
-    {
-      title: '数学建模竞赛',
-      tag: '论文',
-      tagKind: 'plain',
-      desc: '2025 到 2026 的国赛、美赛与校赛论文，六篇完整归档，可直接下载 PDF。',
-      href: 'work/?m=modeling',
-      foot: '6 篇论文 · LaTeX'
-    },
-    {
-      title: '类脑强化学习',
-      tag: '软著',
-      tagKind: 'plain',
-      desc: 'PPO 与自注意力机制结合的 Pong 智能体，附软件著作权登记证书与说明书。',
-      href: 'work/?m=rl',
-      foot: 'PPO · Self-Attention · 软著'
-    },
-    {
-      title: 'CT 协议 DSA 路径规划',
-      tag: '系统',
-      tagKind: 'plain',
-      desc: '低剂量介入下的 CT-DSA 虚实联动路径仿真与智能寻角控制：血管分割、入路约束、角度优化。',
-      href: 'work/?m=dsa',
-      foot: '论文 · 海报 · 仿真视频'
-    },
-    {
-      title: '智能车',
-      tag: '作品',
-      tagKind: 'plain',
-      desc: '摄像头循迹的履带小车：二值化找线、中线提取、PID 打角。整车照片与运行视频。',
-      href: 'work/?m=car',
-      foot: '履带底盘 · 摄像头 · PID'
-    },
-    {
-      title: '一些有趣的实验',
-      tag: '动手',
-      tagKind: 'plain',
-      desc: '3D 打印、激光雕刻、光固化——不务正业但很有用的那种。十张记录。',
-      href: 'work/?m=lab',
-      foot: 'PLA · 椴木 · 光敏树脂'
-    },
-    {
-      title: '随便学学',
-      tag: '笔记',
-      tagKind: 'plain',
-      desc: '课程、论文、教程，看到哪儿记到哪儿。最近在弄扩散模型：去噪、U-Net、条件注入。',
-      href: 'work/?m=course',
-      foot: '笔记 · 持续更新'
-    },
-    {
-      title: '手术机器人',
-      tag: '模块',
-      tagKind: 'soon',
-      desc: '机构与控制模块：运动学建模、主从控制、精度验证实验的记录与拆解。',
-      href: 'work/?m=surgery',
-      foot: '整理中'
-    },
-    {
-      title: '读书笔记',
-      tag: 'SOON',
-      tagKind: 'soon',
-      desc: '在读的书、划下来的句子、读完之后的几句话。还没开始，先占个位置。',
-      href: '',
-      foot: '待建'
-    }
+    { title:'随笔', tag:'东岸', desc:'记下建站、学习和生活里的片段。', href:'../work/?m=essay' },
+    { title:'具身', tag:'东岸', desc:'机器人如何感知环境、学习动作。', href:'../work/?m=embodied' },
+    { title:'研究', tag:'东岸', desc:'研究课题、论文和文献汇报。', href:'../work/?m=research' },
+    { title:'英语阅读', tag:'阅读', desc:'读短文、查词义、复习生词。', href:'../vocab/' },
+    { title:'学习笔记', tag:'笔记', desc:'扩散模型、注意力和模仿学习。', href:'../notes/' },
+    { title:'数学建模', tag:'论文', desc:'国赛、美赛与校赛的六篇论文。', href:'../work/?m=modeling' },
+    { title:'类脑强化学习', tag:'软著', desc:'用 PPO 和自注意力训练 Pong 智能体。', href:'../work/?m=rl' },
+    { title:'CT-DSA 路径规划', tag:'医学工程', desc:'模拟介入路径，优化成像角度。', href:'../work/?m=dsa' },
+    { title:'智能车', tag:'作品', desc:'用摄像头和 PID 控制履带车循迹。', href:'../work/?m=car' },
+    { title:'造物工坊', tag:'实验', desc:'3D 打印、激光雕刻与光固化。', href:'../work/?m=lab' },
+    { title:'文献汇报', tag:'笔记', desc:'视觉与触觉如何映射到身体。', href:'../work/?m=course' },
+    { title:'手术机器人', tag:'整理中', tagKind:'soon', desc:'机构设计、控制和精度验证。', href:'../work/?m=surgery' },
+    { title:'读书笔记', tag:'整理中', tagKind:'soon', desc:'书摘和读后感。', href:'' }
   ],
 
   /* 成果清单：href 指向项目页；没有 href 就显示「待上传」 */
@@ -108,7 +36,7 @@ const PROFILE = {
       project: '数学建模竞赛',
       year: '2025 — 2026',
       kind: 'PDF',
-      href: 'work/?m=modeling',
+      href: '../work/?m=modeling',
       note: '国赛 / 美赛 / 校赛'
     },
     {
@@ -116,7 +44,7 @@ const PROFILE = {
       project: '类脑强化学习',
       year: '2026',
       kind: '软著',
-      href: 'work/?m=rl',
+      href: '../work/?m=rl',
       note: '登记号 2026SR0601239'
     },
     {
@@ -124,7 +52,7 @@ const PROFILE = {
       project: 'CT 路径规划',
       year: '2026',
       kind: '论文',
-      href: 'work/?m=dsa',
+      href: '../work/?m=dsa',
       note: '论文 · 获奖证书 · 仿真视频'
     },
     {
@@ -132,31 +60,28 @@ const PROFILE = {
       project: '智能车',
       year: '2026',
       kind: '作品',
-      href: 'work/?m=car',
+      href: '../work/?m=car',
       note: '整车照片与运行视频'
     },
     {
       title: '3D 打印与激光雕刻记录',
-      project: '一些有趣的实验',
+      project: '造物工坊',
       year: '2025 — 2026',
       kind: '记录',
-      href: 'work/?m=lab',
+      href: '../work/?m=lab',
       note: '十张照片'
     }
   ],
 
   // 关于：数组每项一段，**加粗** 会生效
   about: [
-    '我不是程序员，只是个爱把东西整理清楚的人。这个站点先是给英语词汇做的一个阅读本，后来想，不如把它变成正经的主页。',
-    '现在手上有几摊事：数学建模、类脑强化学习、CT 引导下的 DSA 路径规划、手术机器人，还有智能车和一堆动手实验。名字听着散，做法其实一样——把一团乱的过程拆开、量化、再拼回去，然后写下来。',
-    '做这些东西的原则很简单：**能离线就离线，能不加依赖就不加**。所以整个站点是几个静态文件，没有框架、没有构建步骤，改一行就能看到变化。',
-    '主页是一整座城市，每加一个模块就多一栋楼。几年后这里大概会变成一片真的街区。'
+    '最初，我给自己做了一本英语阅读本。后来，项目和笔记也搬了进来，慢慢长成了这座小城。',
+    '我喜欢把复杂的问题拆开，做出能运行的东西，再把过程写下来。'
   ],
-
   contacts: [
     { label: 'GitHub', value: 'github.com/l1g2h3', href: 'https://github.com/l1g2h3' },
     { label: '邮箱', value: '298137856@qq.com', href: 'mailto:298137856@qq.com' },
-    { label: '英语模块', value: 'l1g2h3.github.io/vocab/', href: '../vocab/' }
+    { label: '英语阅读', value: 'l1g2h3.github.io/vocab/', href: '../vocab/' }
   ]
 };
 
