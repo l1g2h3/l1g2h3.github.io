@@ -339,3 +339,18 @@ dialog::backdrop { background:#18152f88; backdrop-filter:blur(3px); }
   #focus { width:31px; }
   #ferry { left:calc(50% - 25px); }
 }
+
+/* The room and the street share the camera, interface and controls. */
+.indoors .background { visibility:hidden; }
+#indoor { transition:filter .5s; }
+.indoors.night #indoor { filter:brightness(.64) saturate(.9) hue-rotate(-9deg); }
+.indoors #ferry b { transform:rotate(180deg); order:-1; }
+#roomActions { display:none; }
+@media (max-aspect-ratio: 6/5) {
+  .indoors #roomActions { position:absolute; bottom:58px; display:flex; justify-content:center; gap:5px; width:100%; }
+  #roomActions button { flex:1; max-width:156px; font-size:clamp(13px,3.7vw,17px); gap:5px; padding:10px 5px 13px; white-space:nowrap; }
+  #roomActions i { width:18px; height:18px; }
+  .indoors #interact { display:none; }
+}
+@media (max-width:385px) { #roomActions i { display:none; } }
+@media (max-width:480px) { .indoors .identity strong { font-size:17px; } }

@@ -44,6 +44,7 @@
   const id=params.get('room');
   const initial=allPlaces.find(p => p.id===(aliases[id] || id));
   let onEast=initial ? east.includes(initial) : params.get('area')==='east';
+  let inside=null;
   let places=onEast?east:harbor;
   let streets=createStreets(onEast);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -85,7 +86,7 @@
   function sign(p) {
     const pin = create($('markers'),'button','pin',...p.marker);
     pin.innerHTML = '<span class="bubble"><span class="frame">'+icon(p.icon)+p.title+'</span></span>';
-    pin.ariaLabel = '进入'+p.title;
+    pin.ariaLabel = (p.action?'打开':'进入')+p.title;
     p.pin = pin;
     function zone([x,y,w,h]) {
       const rect = create($('buildings'),'div','place',x,y);
@@ -150,7 +151,6 @@
   }
 
   // Dialog pages share a single focus trap. No untrusted URL input is rendered.
-  const art = {english:0,modeling:1,rl:2,study:3,lab:4,dsa:5,car:6,profile:7,essay:8,embodied:9,research:10};
   const banner = (n) => {
     if (typeof n==='string') return '<div class="banner"><img alt="" src="'+n+'"></div>';
     if (n>=8) return '<div class="banner east"><div style="background-position:center '+[0.8,50,99.2][n-8]+'%"></div></div>';
@@ -171,18 +171,104 @@
     $('interact').hidden=true;
     $('close').focus({preventScroll:true});
   }
-  function room(p) {
+  function activate(p) {
+    if (!p.action) return room(p);
+    HarborMusic.chime();
+    if(p.action==='shelf') return bookshelf();
+    if(p.action==='about') return about();
+    if(p.action==='coffee') return say('☕ 咖啡好了，坐下来读一会儿吧。');
+    const url=new URL(p.action,location.href);
+    if (inside.id==='research'||inside.id==='embodied') url.searchParams.set('from',inside.id);
+    location.assign(url);
+  }
+  function updateRoomUrl(p, push) {
+    if(location.protocol==='file:') return;
+    const url=new URL(location.href);
+    url.searchParams.delete('paper');
+    if(onEast) url.searchParams.set('area','east'); else url.searchParams.delete('area');
+    if(p) url.searchParams.set('room',p.id);
+    else url.searchParams.delete('room');
+    history[push?'pushState':'replaceState']({inside:!!p},'',url);
+  }
+  function room(p,record=true) {
+    cancelWalk();
+    keys.clear();
     const found=!visited.has(p.id);
     visited.add(p.id);
     save('visited',[...visited]);
     progress();
     HarborMusic.chime();
-    const extras = p.id==='modeling' ? '<button class="action" id="papers">选一篇论文<b>→</b></button>':'';
-    const pending = p.pending ? '<p class="pending">'+p.pending+'</p>' : '';
-    const complete = found && visited.size===allPlaces.length ? '<p class="fine">★ 全部地点都逛过了，谢谢你来我的小城。</p>' : '';
-    show(title(p.title,p.icon)+'<p>'+p.desc+'</p><div class="actions">'+p.links.map(([text,href]) => link(text,href)).join('')+extras+'</div>'+pending+complete,p.interior ?? art[p.id] ?? art.profile);
-    if ($('papers')) $('papers').onclick=() => bookshelf();
+    if(!RoomMap.details(p.id)[2]) {
+      show(title(p.title,p.icon)+'<p>'+p.desc+'</p><div class="actions">'+p.links.map(([t,url])=>link(t,url)).join('')+'</div>',p.interior ?? 7);
+      return;
+    }
+    inside=p;
+    if(record) updateRoomUrl(p,true);
+    document.body.classList.add('indoors');
+    document.title=p.title+' · LGH 的小城';
+    viewport.ariaLabel=p.title;
+    $('indoor').hidden=false;
+    RoomMap.paint($('indoor'),p.id);
+    $('markers').replaceChildren();
+    $('buildings').replaceChildren();
+    $('scenery').replaceChildren();
+    document.querySelector('.identity strong').textContent=RoomMap.details(p.id)[0];
+    $('ferry').querySelector('span').textContent=onEast?'回东岸':'回海港';
+    $('ferry').title='离开房间 (Esc)';
+    $('ferry').querySelector('i').innerHTML=Pixels('map');
+    document.querySelector('.mouse').innerHTML=icon('mouse')+'点击物品';
+    document.querySelector('.touch').innerHTML=icon('hand')+' 拖动房间 · 点击物品';
+    places=RoomMap.stations(p.id);
+    streets=RoomMap.floor(places);
+    $('roomActions').replaceChildren();
+    places.forEach(item=>{
+      sign(item);
+      const button=document.createElement('button');
+      button.className='frame button';
+      button.innerHTML=icon(item.icon)+item.title;
+      button.onclick=()=>visit(item);
+      $('roomActions').append(button);
+    });
+    x=W/2; y=785;
+    resize();
+    draw(false);
+    nearDoor();
+    if(found && visited.size===allPlaces.length) say('★ 小城的每个角落都留下了你的足迹！');
   }
+  function leaveRoom(record=true) {
+    if(!inside) return;
+    const lastRoom=inside;
+    inside=null;
+    if(record) updateRoomUrl(null,false);
+    document.title='LGH 的小城';
+    document.body.classList.remove('indoors');
+    viewport.ariaLabel='海港地图';
+    $('indoor').hidden=true;
+    $('indoor').className='';
+    document.querySelector('.identity strong').textContent='LGH 的小城';
+    document.querySelector('.mouse').innerHTML=icon('mouse')+'点击建筑';
+    document.querySelector('.touch').innerHTML=icon('hand')+' 拖动地图 · 点击建筑';
+    $('ferry').querySelector('i').innerHTML=Pixels('ferry');
+    places=onEast?east:harbor;
+    streets=createStreets(onEast);
+    [x,y]=lastRoom.door;
+    keys.clear();
+    cancelWalk();
+    setupDistrict();
+    resize();
+    follow(true);
+  }
+  window.addEventListener('popstate',()=>{
+    if(panel.open)panel.close();
+    const requested=new URLSearchParams(location.search).get('room');
+    const next=allPlaces.find(p=>p.id===requested);
+    leaveRoom(false);
+    if(!next && onEast!==(new URLSearchParams(location.search).get('area')==='east')) switchDistrict(!onEast,false);
+    if(next) {
+      if(east.includes(next)!==onEast) switchDistrict(east.includes(next),false);
+      room(next,false);
+    }
+  });
   function bookshelf(selected=-1) {
     let html = title('论文架','math');
     if (papers[selected]) {
@@ -191,8 +277,8 @@
     } else {
       html+='<div class="links">'+papers.map(([year,subject,file]) => link(subject+'<small>'+year+'</small>','media/modeling/'+file+'.pdf','link')).join('')+'</div>';
     }
-    show(html+'<div class="line"><button id="returnShelf">← 返回'+(papers[selected]?'论文架':'数学建模')+'</button></div>',1);
-    $('returnShelf').onclick=() => papers[selected]?bookshelf():room(harbor.find(p=>p.id==='modeling'));
+    show(html+'<div class="line"><button id="returnShelf">← 返回'+(papers[selected]?'论文架':'房间')+'</button></div>',1);
+    $('returnShelf').onclick=() => papers[selected]?bookshelf():panel.close();
   }
   function guide(viewEast = onEast) {
     const group=viewEast ? east : harbor;
@@ -212,6 +298,7 @@
     $('eastTab').onclick=()=>guide(true);
     document.querySelectorAll('[data-destination]').forEach(btn => btn.onclick=() => {
       panel.close();
+      leaveRoom();
       if(viewEast!==onEast) switchDistrict(viewEast);
       visit(group[btn.dataset.destination]);
     });
@@ -222,6 +309,7 @@
       '<div class="line"><a href="https://github.com/l1g2h3" target="_blank" rel="noopener">GitHub ↗</a><a href="mailto:298137856@qq.com">298137856@qq.com</a></div>',7);
   }
   function help() {
+    if(inside) {show(title(inside.title,inside.icon)+'<p>'+inside.desc+'</p><div class="actions">'+places.map((item,i)=>'<button data-object="'+i+'" class="action">'+item.title+' →</button>').join('')+'</div>'+(inside.pending?'<p class="pending">'+inside.pending+'</p>':''));document.querySelectorAll('[data-object]').forEach(el=>el.onclick=()=>{panel.close();visit(places[el.dataset.object]);});return;}
     show(title('逛逛小城','map')+'<p>点建筑或招牌，角色会自动走到门口。点路面可以自由散步。</p>'+
       '<p>拖动平移地图，滚轮或双指缩放。点右下角的准星找回角色。</p>'+
       '<p>键盘用 WASD 或方向键移动，E 进入，M 看目录，F 坐船，Esc 返回。</p>'+
@@ -285,7 +373,8 @@
     lighting(dark);
     progress();
   }
-  function switchDistrict(toEast) {
+  function switchDistrict(toEast,record=true) {
+    leaveRoom(record);
     cancelWalk();
     keys.clear();
     onEast=toEast;
@@ -298,14 +387,14 @@
     draw(false);
     nearDoor();
     HarborMusic.chime();
-    if(location.protocol!=='file:') {
+    if(record && location.protocol!=='file:') {
       const url=new URL(location.href);
       for(const key of ['room','paper','area']) url.searchParams.delete(key);
       if(onEast) url.searchParams.set('area','east');
       window.history.replaceState(null,'',url);
     }
   }
-  $('ferry').onclick=()=>switchDistrict(!onEast);
+  $('ferry').onclick=()=>inside?leaveRoom():switchDistrict(!onEast);
   function layout() {
     sx=unitX*scale;
     sy=unitY*scale;
@@ -315,7 +404,7 @@
     town.style.width=width+'px';
     town.style.height=height+'px';
     town.style.transform='translate3d('+Math.round(left)+'px,'+Math.round(top)+'px,0)';
-    town.style.setProperty('--hero',Math.round(clamp(55*sy,36,105))+'px');
+    town.style.setProperty('--hero',Math.round(clamp((inside?109:55)*sy,inside?65:36,inside?178:105))+'px');
     $('less').disabled=scale<=1.0001;
     $('more').disabled=scale>=2.1999;
     // Lower a sign only if the HUD would otherwise overlap its roof.
@@ -342,6 +431,11 @@
     unitX=Math.min(cover,Math.max(w/(W-140),cover*.86));
     unitY=Math.min(cover,Math.max(h/(H-32),cover*.86));
     if(w/h<1.2) unitX=cover;
+    if(inside) {
+      unitX=Math.max(w/W,h/H*.81);
+      unitY=Math.max(h/H,w/W*.64);
+      pos(cat,W/2+Math.min(244,w*.32/unitX),790);
+    }
     scale=1;
     sx=unitX; sy=unitY;
     headSize=$('profile').getBoundingClientRect();
@@ -424,13 +518,13 @@
     if(e.detail && dragged) { e.stopPropagation(); e.preventDefault(); return; }
     if(e.target.closest('button,.place')) return;
     const u=(e.clientX-left)/sx, v=(e.clientY-top)/sy;
-    if(v>777 && v<888 && (onEast ? u>485 && u<735 : u>365 && u<610)) {
+    if(!inside && v>777 && v<888 && (onEast ? u>485 && u<735 : u>365 && u<610)) {
       switchDistrict(!onEast);
       return;
     }
     const road=streets.route(x,y,u,v);
     const stop=road.at(-1);
-    if (stop && Math.hypot(stop[0]-u,stop[1]-v)<65) walk(road);
+    if (stop && (inside || Math.hypot(stop[0]-u,stop[1]-v)<65)) walk(road);
   },true);
 
   function draw(moving) {
@@ -444,15 +538,15 @@
     hero.style.transform=flip?'scaleX(-1)':'';
   }
   function nearDoor() {
-    near=places.find(p => Math.hypot(p.door[0]-x,p.door[1]-y)<58);
+    near=places.find(p => Math.hypot(p.door[0]-x,p.door[1]-y)<(inside?115:58));
     const btn=$('interact');
     btn.hidden=!near || !!path.length || panel.open;
     if(!btn.hidden && btn.dataset.place!==near.id) {
       btn.dataset.place=near.id;
-      btn.innerHTML=icon(near.icon)+'进入'+near.title;
+      btn.innerHTML=icon(near.icon)+(inside?'打开':'进入')+near.title;
     }
   }
-  $('interact').onclick=() => { if(near) room(near); };
+  $('interact').onclick=() => { if(near) activate(near); };
   function cancelWalk() {
     path=[];
     goal=null;
@@ -466,7 +560,7 @@
     if (!road.length || reduced.matches) {
       [x,y]=p.door;
       follow(true);
-      room(p);
+      activate(p);
     } else walk(road,p);
   }
   function walk(road,p=null) {
@@ -494,10 +588,10 @@
       keys.add(e.code);
     }
     if(e.repeat) return;
-    if(e.code==='KeyE' && near && !path.length) room(near);
+    if(e.code==='KeyE' && near && !path.length) activate(near);
     if(e.code==='KeyM') guide();
     if(e.code==='KeyF') switchDistrict(!onEast);
-    if(e.code==='Escape') cancelWalk();
+    if(e.code==='Escape') { if(inside&&!path.length) leaveRoom(); else cancelWalk(); }
   });
   window.addEventListener('keyup',e => keys.delete(e.code));
   window.addEventListener('blur',() => { keys.clear(); fingers.clear(); viewport.classList.remove('dragging'); });
@@ -515,7 +609,7 @@
         const p=goal;
         cancelWalk();
         follow(true);
-        if (p) room(p);
+        if (p) activate(p);
         return;
       }
     } else {
@@ -554,7 +648,7 @@
   if(initial) {
     [x,y]=initial.door;
     follow(true);
-    room(initial);
+    room(initial,false);
     if(id==='modeling' && params.has('paper')) bookshelf(Number(params.get('paper')));
   } else if ($('day').complete && !$('day').naturalWidth) guide();
 })();

@@ -1,0 +1,8 @@
+.room-picture {
+  position:absolute; inset:0; pointer-events:none;
+  background-size:202% 202%; background-repeat:no-repeat; image-rendering:pixelated;
+  background-color:#543c45;
+}
+.atlas-0 { background-image:url('study-halls.webp'); }
+.atlas-1 { background-image:url('workshops.webp'); }
+.atlas-2 { background-image:url('east-halls.webp'); }

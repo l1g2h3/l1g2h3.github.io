@@ -246,8 +246,8 @@
       '<section class="hero">' +
       '<div>' +
       '<div class="eyebrow">ENGLISH · 语境记词</div>' +
-      '<h1 class="hero-title">读一篇短文，记住<em>一批词</em></h1>' +
-      '<p class="hero-sub">每个词都在英语篇章里出现过，读的时候能看见它怎么用，复习的时候能回到那句话。</p>' +
+      '<h1 class="hero-title">短文阅读</h1>' +
+      '<p class="hero-sub">点词看释义，划词收入生词本。</p>' +
       '</div>' +
       '<div class="stats">' +
       '<div class="stat"><b>' + bs.length + '</b><span>批次</span></div>' +

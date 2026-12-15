@@ -72,14 +72,14 @@
       : '';
 
     const gallery = images.length
-      ? '<section class="block"><h2>照片</h2><div class="gallery">' + images.map((it, i) =>
+      ? '<section id="photos" class="block"><h2>照片</h2><div class="gallery">' + images.map((it, i) =>
           '<button class="shot" data-i="' + i + '" type="button">' +
           '<img src="' + esc(asset(it.src)) + '" alt="' + esc(it.title || '') + '" loading="lazy">' +
           (it.note ? '<span>' + esc(it.note) + '</span>' : '') + '</button>').join('') + '</div></section>'
       : '';
 
     const videoBlock = videos.length
-      ? '<section class="block"><h2>视频</h2><div class="videos">' + videos.map((it) =>
+      ? '<section id="videos" class="block"><h2>视频</h2><div class="videos">' + videos.map((it) =>
           '<figure><video controls preload="none" playsinline src="' + esc(asset(it.src)) + '"' +
           (it.poster ? ' poster="' + esc(asset(it.poster)) + '"' : '') + '></video>' +
           '<figcaption>' + esc(it.title) +
@@ -87,7 +87,7 @@
       : '';
 
     const fileBlock = files.length
-      ? '<section class="block"><h2>文件</h2><ul class="files">' + files.map((it) =>
+      ? '<section id="files" class="block"><h2>文件</h2><ul class="files">' + files.map((it) =>
           '<li><a href="' + esc(it.href || asset(it.src)) + '" target="_blank" rel="noopener">' +
           '<span class="fbody"><span class="fname">' + esc(it.title) + '</span>' +
           (it.desc ? '<span class="fdesc">' + esc(it.desc) + '</span>' : '') + '</span>' +
@@ -146,6 +146,11 @@
         cap.textContent = it.note || it.title || '';
         box.hidden = false;
       });
+      const requested = /^#photo-(\d+)$/.exec(location.hash);
+      if(requested) main.querySelectorAll('.shot')[Number(requested[1])-1]?.click();
+    }
+    if (['#photos','#videos','#files'].includes(location.hash)) {
+      document.fonts.ready.then(()=>document.querySelector(location.hash)?.scrollIntoView());
     }
   }
 

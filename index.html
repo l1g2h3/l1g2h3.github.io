@@ -9,17 +9,20 @@
   <title>LGH 的小城</title>
   <link rel="preload" href="assets/harbor/font/fusion-pixel-12px-proportional-zh_hans.otf.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" type="image/svg+xml" href="assets/harbor/star.svg">
-  <link rel="stylesheet" href="city.css?v=harbor1">
+  <link rel="stylesheet" href="city.css?v=inside1">
   <script defer src="assets/harbor/pixels.js"></script>
   <script defer src="assets/harbor/walk.js"></script>
   <script defer src="assets/harbor/sound.js"></script>
-  <script defer src="city.js?v=harbor1"></script>
+  <link rel="stylesheet" href="assets/harbor/rooms.css">
+  <script defer src="assets/harbor/rooms.js"></script>
+  <script defer src="city.js?v=inside1"></script>
 </head>
 <body>
   <main id="viewport" aria-label="海港地图">
     <div id="town">
       <img id="day" class="background" draggable="false" alt="晴空下的港口小城，七座建筑围着喷泉广场。">
       <img id="night" class="background" draggable="false" alt="">
+      <div id="indoor" hidden></div>
       <div id="scenery" aria-hidden="true"></div>
       <div id="buildings"></div>
       <div id="actors">
@@ -59,6 +62,7 @@
       <span class="short">?</span>
     </button>
     <button class="frame button" id="ferry" title="东岸 · 随笔、具身、研究"><i data-icon="ferry"></i><span>去东岸</span><b>→</b></button>
+    <nav id="roomActions" aria-label="室内物品"></nav>
     <button class="frame button" id="interact" hidden></button>
     <div class="zoom frame" aria-label="调整地图">
       <button id="less" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button>
